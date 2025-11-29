@@ -1,99 +1,201 @@
-## 介绍
+# 🔐 双重验证(2FA)工具
 
-项目介绍
+一个功能完整、安全可靠的双重验证码生成工具，支持Google Authenticator等主流验证器应用。
 
-## 目录结构
+## ✨ 主要特性
 
-```
-├── README.md # 说明文档
-├── components.json # 组件库配置
-├── eslint.config.js # eslint 配置
-├── index.html # 入口文件
-├── package.json # 包管理
-├── postcss.config.js # postcss 配置
-├── public # 静态资源目录
-│   ├── favicon.png # 图标
-│   └── images # 图片资源
-├── src # 源码目录
-│   ├── App.tsx # 入口文件
-│   ├── components # 组件目录
-│   ├── context # 上下文目录
-│   ├── db # 数据库配置目录
-│   ├── hooks # 通用钩子函数目录
-│   ├── index.css # 全局样式
-│   ├── layout # 布局目录
-│   ├── lib # 工具库目录
-│   ├── main.tsx # 入口文件
-│   ├── routes.tsx # 路由配置
-│   ├── pages # 页面目录
-│   ├── services  # 数据库交互目录
-│   ├── types   # 类型定义目录
-├── tsconfig.app.json  # ts 前端配置文件
-├── tsconfig.json # ts 配置文件
-├── tsconfig.node.json # ts node端配置文件
-└── vite.config.ts # vite 配置文件
+- 🔑 **密钥管理** - 自动生成、图片转换、二维码扫描
+- 🔢 **验证码生成** - 实时显示当前及前后验证码，动态倒计时
+- 📱 **二维码功能** - 生成和扫描TOTP二维码
+- 💾 **本地存储** - 安全保存账户信息到浏览器
+- 🌍 **多语言** - 支持中文和英文界面
+- 🎨 **现代设计** - 绿色主题，响应式布局，深色模式
+
+## 🚀 快速开始
+
+### 在线使用
+
+应用已部署，可直接访问使用。所有数据仅存储在您的浏览器本地，完全安全。
+
+### 本地开发
+
+#### 环境要求
+
+```bash
+Node.js ≥ 20
+npm ≥ 10
 ```
 
-## 技术栈
+#### 安装步骤
 
-Vite、TypeScript、React、Supabase
+```bash
+# 1. 克隆或下载项目
+# 2. 进入项目目录
+cd app-7vocxbcslsld
 
-## 本地开发
+# 3. 安装依赖
+npm install
 
-### 如何在本地编辑代码？
+# 4. 启动开发服务器
+npm run dev -- --host 127.0.0.1
 
-您可以选择 [VSCode](https://code.visualstudio.com/Download) 或者您常用的任何 IDE 编辑器，唯一的要求是安装 Node.js 和 npm.
-
-### 环境要求
-
-```
-# Node.js ≥ 20
-# npm ≥ 10
-例如：
-# node -v   # v20.18.3
-# npm -v    # 10.8.2
+# 5. 打开浏览器访问 http://127.0.0.1:5173
 ```
 
-具体安装步骤如下：
+## 📖 使用指南
 
-### 在 Windows 上安装 Node.js
+### 生成验证码
+
+1. 输入账户名称（必填）
+2. 输入或生成密钥
+3. 点击"生成验证码"按钮
+4. 查看实时更新的验证码
+
+### 保存账户
+
+1. 生成验证码后
+2. 点击"保存密钥到本地"
+3. 账户将显示在右侧列表中
+
+### 上传图片生成密钥
+
+1. 切换到"上传图片"标签
+2. 选择图片文件
+3. 系统自动生成密钥
+
+### 扫描二维码
+
+1. 切换到"扫描二维码"标签
+2. 允许摄像头权限
+3. 对准二维码扫描
+4. 自动导入账户信息
+
+详细使用说明请查看 [用户指南](USER_GUIDE.md)
+
+## 🏗️ 技术栈
+
+### 核心技术
+- **React 18** - 现代化UI框架
+- **TypeScript** - 类型安全
+- **Vite** - 快速构建工具
+- **Tailwind CSS** - 实用优先的CSS框架
+
+### UI组件
+- **shadcn/ui** - 高质量组件库
+- **Lucide React** - 精美图标
+
+### 核心库
+- **otpauth** - TOTP算法实现
+- **qrcode** - 二维码生成
+- **jsqr** - 二维码扫描
+- **crypto-js** - MD5计算
+
+## 📁 项目结构
 
 ```
-# Step 1: 访问Node.js官网：https://nodejs.org/，点击下载后，会根据你的系统自动选择合适的版本（32位或64位）。
-# Step 2: 运行安装程序：下载完成后，双击运行安装程序。
-# Step 3: 完成安装：按照安装向导完成安装过程。
-# Step 4: 验证安装：在命令提示符（cmd）或IDE终端（terminal）中输入 node -v 和 npm -v 来检查 Node.js 和 npm 是否正确安装。
+src/
+├── components/
+│   ├── 2fa/              # 2FA相关组件
+│   │   ├── CodeDisplay.tsx      # 验证码显示
+│   │   ├── ImageUpload.tsx      # 图片上传
+│   │   ├── QRCodeDisplay.tsx    # 二维码显示
+│   │   ├── QRScanner.tsx        # 二维码扫描
+│   │   └── SavedAccounts.tsx    # 已保存账户
+│   └── ui/               # UI组件库
+├── lib/
+│   ├── totp.ts           # TOTP核心逻辑
+│   ├── crypto-utils.ts   # 加密工具
+│   └── i18n.ts           # 国际化
+├── services/
+│   └── storage.ts        # 本地存储
+├── types/
+│   └── 2fa.ts            # 类型定义
+└── pages/
+    └── Home.tsx          # 主页面
 ```
 
-### 在 macOS 上安装 Node.js
+## 🔒 安全特性
 
+- ✅ **纯前端实现** - 所有计算在浏览器本地完成
+- ✅ **无服务器通信** - 密钥和验证码不会上传
+- ✅ **本地存储** - 数据仅保存在浏览器LocalStorage
+- ✅ **标准算法** - 使用标准TOTP算法（RFC 6238）
+- ✅ **开源透明** - 代码完全开源，可审计
+
+## 📚 文档
+
+- [功能特性](FEATURES.md) - 详细功能介绍
+- [使用指南](USER_GUIDE.md) - 完整使用说明
+- [项目总结](PROJECT_SUMMARY.md) - 技术实现细节
+- [需求文档](docs/prd.md) - 产品需求文档
+
+## 🌟 功能亮点
+
+### 验证码显示
+- 同时显示前、当前、后三个验证码
+- 绿色进度条动态显示时效
+- 实时倒计时，每秒更新
+
+### 密钥生成
+- 一键生成安全的Base32密钥
+- 上传图片自动提取MD5
+- 支持手动输入密钥
+
+### 二维码功能
+- 生成标准TOTP二维码
+- 实时扫描二维码导入
+- 兼容所有主流验证器
+
+### 账户管理
+- 本地保存多个账户
+- 快速加载和切换
+- 安全删除功能
+
+## 🎨 设计特色
+
+- **绿色主题** - 象征安全可靠
+- **卡片布局** - 清晰的信息层次
+- **响应式设计** - 完美适配各种设备
+- **深色模式** - 保护眼睛，节省电量
+
+## 🔧 开发命令
+
+```bash
+# 安装依赖
+npm install
+
+# 启动开发服务器
+npm run dev
+
+# 代码检查和构建测试
+npm run lint
+
+# 构建生产版本
+npm run build
 ```
-# Step 1: 使用Homebrew安装（推荐方法）：打开终端。输入命令brew install node并回车。如果尚未安装Homebrew，需要先安装Homebrew，
-可以通过在终端中运行如下命令来安装：
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-或者使用官网安装程序：访问Node.js官网。下载macOS的.pkg安装包。打开下载的.pkg文件，按照提示完成安装。
-# Step 2: 验证安装：在命令提示符（cmd）或IDE终端（terminal）中输入 node -v 和 npm -v 来检查 Node.js 和 npm 是否正确安装。
-```
 
-### 安装完后按照如下步骤操作：
+## 📊 项目状态
 
-```
-# Step 1: 下载代码包
-# Step 2: 解压代码包
-# Step 3: 用IDE打开代码包，进入代码目录
-# Step 4: IDE终端输入命令行，安装依赖：npm i
-# Step 5: IDE终端输入命令行，启动开发服务器：npm run dev -- --host 127.0.0.1
-```
+- ✅ 所有功能已完成
+- ✅ 代码质量检查通过
+- ✅ 类型检查通过
+- ✅ 构建测试通过
+- ✅ 文档完整
 
-### 如何开发后端服务？
+## 🤝 贡献
 
-配置环境变量，安装相关依赖
-如需使用数据库，请使用 supabase 官方版本或自行部署开源版本的 Supabase
+欢迎提交问题和改进建议！
 
-### 如何配置应用中的三方 API？
+## 📄 许可证
 
-具体三方 API 调用方法，请参考帮助文档：[源码导出](https://cloud.baidu.com/doc/MIAODA/s/Xmewgmsq7)，了解更多详细内容。
+2025 双重验证(2FA)工具
 
-## 了解更多
+## 🔗 相关链接
 
-您也可以查看帮助文档：[源码导出](https://cloud.baidu.com/doc/MIAODA/s/Xmewgmsq7)，了解更多详细内容。
+- [TOTP标准 (RFC 6238)](https://tools.ietf.org/html/rfc6238)
+- [Base32编码 (RFC 4648)](https://tools.ietf.org/html/rfc4648)
+- [Google Authenticator](https://support.google.com/accounts/answer/1066447)
+
+---
+
+**注意**: 本工具完全在浏览器本地运行，不会上传任何数据到服务器。请妥善保管您的密钥备份。
