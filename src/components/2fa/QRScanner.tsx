@@ -7,7 +7,7 @@ import { parseOTPAuthURL } from '@/lib/totp';
 import { toast } from 'sonner';
 
 interface QRScannerProps {
-  onScanned: (issuer: string, label: string, secret: string) => void;
+  onScanned: (issuer: string, label: string, secret: string, algorithm?: 'SHA1' | 'SHA256' | 'SHA512', digits?: number, period?: number) => void;
   t: Record<string, string>;
 }
 
@@ -71,7 +71,7 @@ export function QRScanner({ onScanned, t }: QRScannerProps) {
     if (code) {
       const config = parseOTPAuthURL(code.data);
       if (config) {
-        onScanned(config.issuer, config.label, config.secret);
+        onScanned(config.issuer, config.label, config.secret, config.algorithm, config.digits, config.period);
         toast.success(t.scanSuccess);
         stopScanning();
         return;

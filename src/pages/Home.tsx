@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CodeDisplay } from '@/components/2fa/CodeDisplay';
 import { QRCodeDisplay } from '@/components/2fa/QRCodeDisplay';
 import { ImageUpload } from '@/components/2fa/ImageUpload';
@@ -24,6 +25,9 @@ export default function Home() {
   const [issuer, setIssuer] = useState('');
   const [label, setLabel] = useState('');
   const [secret, setSecret] = useState('');
+  const [algorithm, setAlgorithm] = useState<'SHA1' | 'SHA256' | 'SHA512'>('SHA1');
+  const [digits, setDigits] = useState<number>(6);
+  const [period, setPeriod] = useState<number>(30);
   const [totp, setTotp] = useState<OTPAuth.TOTP | null>(null);
   const [savedAccounts, setSavedAccounts] = useState<SavedAccount[]>([]);
 
@@ -63,6 +67,9 @@ export default function Home() {
       issuer: issuer || 'Authenticator',
       label: label,
       secret: secret.toUpperCase().replace(/\s/g, ''),
+      algorithm,
+      digits,
+      period,
     });
 
     setTotp(newTotp);
@@ -75,6 +82,9 @@ export default function Home() {
       issuer: issuer || 'Authenticator',
       label: label,
       secret: secret.toUpperCase().replace(/\s/g, ''),
+      algorithm,
+      digits,
+      period,
     });
 
     setSavedAccounts(getAccounts());
@@ -88,6 +98,9 @@ export default function Home() {
       issuer: issuer || 'Authenticator',
       label: label,
       secret: secret.toUpperCase().replace(/\s/g, ''),
+      algorithm,
+      digits,
+      period,
     });
 
     navigator.clipboard.writeText(url)
@@ -99,24 +112,36 @@ export default function Home() {
     setIssuer(account.issuer);
     setLabel(account.label);
     setSecret(account.secret);
+    setAlgorithm(account.algorithm || 'SHA1');
+    setDigits(account.digits || 6);
+    setPeriod(account.period || 30);
     
     const newTotp = generateTOTP({
       issuer: account.issuer,
       label: account.label,
       secret: account.secret,
+      algorithm: account.algorithm,
+      digits: account.digits,
+      period: account.period,
     });
     setTotp(newTotp);
   };
 
-  const handleScanned = (scannedIssuer: string, scannedLabel: string, scannedSecret: string) => {
+  const handleScanned = (scannedIssuer: string, scannedLabel: string, scannedSecret: string, scannedAlgorithm?: 'SHA1' | 'SHA256' | 'SHA512', scannedDigits?: number, scannedPeriod?: number) => {
     setIssuer(scannedIssuer);
     setLabel(scannedLabel);
     setSecret(scannedSecret);
+    setAlgorithm(scannedAlgorithm || 'SHA1');
+    setDigits(scannedDigits || 6);
+    setPeriod(scannedPeriod || 30);
     
     const newTotp = generateTOTP({
       issuer: scannedIssuer,
       label: scannedLabel,
       secret: scannedSecret,
+      algorithm: scannedAlgorithm,
+      digits: scannedDigits,
+      period: scannedPeriod,
     });
     setTotp(newTotp);
   };
@@ -192,6 +217,51 @@ export default function Home() {
                     >
                       <RefreshCw className="w-4 h-4" />
                     </Button>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {language === 'zh' ? '由服务提供商提供的密钥字符串（通常为Base32编码）' : 'Secret key provided by the service (usually Base32 encoded)'}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="algorithm">{t.algorithm}</Label>
+                    <Select value={algorithm} onValueChange={(value: 'SHA1' | 'SHA256' | 'SHA512') => setAlgorithm(value)}>
+                      <SelectTrigger id="algorithm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="SHA1">SHA1</SelectItem>
+                        <SelectItem value="SHA256">SHA256</SelectItem>
+                        <SelectItem value="SHA512">SHA512</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="digits">{t.digits}</Label>
+                    <Select value={digits.toString()} onValueChange={(value) => setDigits(Number(value))}>
+                      <SelectTrigger id="digits">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="6">{t.digits6}</SelectItem>
+                        <SelectItem value="8">{t.digits8}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="period">{t.period}</Label>
+                    <Select value={period.toString()} onValueChange={(value) => setPeriod(Number(value))}>
+                      <SelectTrigger id="period">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="30">{t.period30}</SelectItem>
+                        <SelectItem value="60">{t.period60}</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
